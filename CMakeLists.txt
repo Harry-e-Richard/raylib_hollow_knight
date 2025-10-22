@@ -1,5 +1,5 @@
 cmake_minimum_required(VERSION 4.0.1)
-project(my_raylib_game C)
+project(hollow C)
 set(CMAKE_C_STANDARD 99)
 
 # Adding Raylib
