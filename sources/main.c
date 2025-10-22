@@ -1,35 +1,73 @@
 #include "raylib.h"
+#include "player.h"
+#include "env_item.h"
+#include "config.h"
+#include "update_player.h"
+#include "update_camera_center.h"
 
-#define SCREEN_WIDTH (800)
-#define SCREEN_HEIGHT (450)
-
-#define WINDOW_TITLE "Window title"
-
+//------------------------------------------------------------------------------------
+// Program main entry point
+//------------------------------------------------------------------------------------
 int main(void)
 {
-    InitWindow(SCREEN_WIDTH, SCREEN_HEIGHT, WINDOW_TITLE);
-    SetTargetFPS(60);
+  // Initialization
+  //--------------------------------------------------------------------------------------
+  InitWindow(SCREEN_WIDTH, SCREEN_HEIGHT, NAME);
 
-    Texture2D texture = LoadTexture(ASSETS_PATH"test.png"); // Check README.md for how this works
+  Player player = {0};
+  player.position = (Vector2){400, 280};
+  player.speed = 0;
+  player.canJump = false;
 
-    while (!WindowShouldClose())
-    {
-        BeginDrawing();
+  Env_Item env_items[] = {
+      {{0, 400, 1000, 200}, 1, GRAY},
+      {{300, 200, 400, 10}, 1, GRAY},
+      {{250, 300, 100, 10}, 1, GRAY},
+      {{650, 300, 100, 10}, 1, GRAY}};
 
-        ClearBackground(RAYWHITE);
+  int env_items_length = sizeof(env_items) / sizeof(env_items[0]);
 
-        const int texture_x = SCREEN_WIDTH / 2 - texture.width / 2;
-        const int texture_y = SCREEN_HEIGHT / 2 - texture.height / 2;
-        DrawTexture(texture, texture_x, texture_y, WHITE);
+  Camera2D camera = {0};
+  camera.target = player.position;
+  camera.offset = (Vector2){SCREEN_WIDTH / 2.0f, SCREEN_HEIGHT / 2.0f};
+  camera.rotation = 0.0f;
+  camera.zoom = 1.0f;
 
-        const char* text = "OMG! IT WORKS!";
-        const Vector2 text_size = MeasureTextEx(GetFontDefault(), text, 20, 1);
-        DrawText(text, SCREEN_WIDTH / 2 - text_size.x / 2, texture_y + texture.height + text_size.y + 10, 20, BLACK);
+  SetTargetFPS(60);
+  //--------------------------------------------------------------------------------------
 
-        EndDrawing();
-    }
+  // Main game loop
+  while (!WindowShouldClose())
+  {
+    // Update
+    //----------------------------------------------------------------------------------
+    float delta_time = GetFrameTime();
 
-    CloseWindow();
+    update_player(&player, env_items, env_items_length, delta_time);
+    update_camera_center(&camera, &player, SCREEN_WIDTH, SCREEN_HEIGHT);
+    //----------------------------------------------------------------------------------
 
-    return 0;
+    // Draw
+    //----------------------------------------------------------------------------------
+    BeginDrawing();
+    ClearBackground(LIGHTGRAY);
+    BeginMode2D(camera);
+
+    for (int i = 0; i < env_items_length; i++)
+      DrawRectangleRec(env_items[i].rect, env_items[i].color);
+
+    Rectangle player_rect = {player.position.x - 20, player.position.y - 40, 40.0f, 40.0f};
+    DrawRectangleRec(player_rect, RED);
+
+    EndMode2D();
+    EndDrawing();
+    //----------------------------------------------------------------------------------
+  }
+
+  // De-Initialization
+  //--------------------------------------------------------------------------------------
+  CloseWindow(); // Close window and OpenGL context
+  //--------------------------------------------------------------------------------------
+
+  return 0;
 }
