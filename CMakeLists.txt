@@ -10,7 +10,7 @@ set(BUILD_GAMES    OFF CACHE BOOL "" FORCE) # don't build the supplied example g
 
 FetchContent_Declare(
     raylib
-    GIT_REPOSITORY "https://github.com/raysan5/raylib.git"
+    GIT_REPOSITORY "https://github.com/Richard-Passos/Hollow.git"
     GIT_TAG "master"
     GIT_PROGRESS TRUE
 )
